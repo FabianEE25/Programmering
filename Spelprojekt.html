@@ -13,7 +13,8 @@
     </style>
 </head>
 <body>
-  <script src="http://koda.nu/simple.js">
+  <script src="https://koda.nu/simple.js"></script>
+  <script>
 
  // Pseudokod
 // Spelarens rörelse
@@ -107,7 +108,7 @@ function skott() {
             s: 10,
             c: "orange"
         });
-        skjuttid = 25;
+        skjuttid = 1;
     }
    
         
@@ -122,23 +123,12 @@ function skott() {
         kulor[i].y += kulor[i].riktningY;
         // kulor[i].x += kulor[i].riktningX * 0.1;
         // kulor[i].y += kulor[i].riktningY * 0.1;
+        if (kulor[i].x > totalWidth || kulor[i].x < 0 ||
+            kulor[i].y > totalHeight || kulor[i].y < 0) {
+            kulor.splice(i, 1);
+            i--;
+        }
     }
-
-   for (var j = 0; j < zombies.length; j++) {
-
-         if (distance(kulor[i], zombies[j]) < 20) {
-        //Om kullor lämmnar skärmen tas dem bort.   
-        if(kulor[i].x > totalWidth){
-        kulor.splice(i, 1);
-        i--;
-        // Ta bort zombien
-            zombies.splice(j, 1);
-         // Ge spelaren poäng
-            poang = poang + 10;
-
-    }
-    }
-    
 
     // Nedräckningen av skjuttiden.
     if(skjuttid > 0){
@@ -148,7 +138,20 @@ function skott() {
 
 
 }
- 
+
+function kontrolleraTraffar() {
+    for (var i = 0; i < kulor.length; i++) {
+        for (var j = 0; j < zombies.length; j++) {
+            if (distance(kulor[i], zombies[j]) < 30) {
+                kulor.splice(i, 1);
+                i--;
+                zombies.splice(j, 1);
+                poang = poang + 10;
+                break;
+            }
+        }
+    }
+}
 
     
 
@@ -163,7 +166,8 @@ circle(player.x, player.y, 20, "blue");
 if (zombies.length == 0) {
     skapaZombies();   
 }
-skott() 
+skott();
+kontrolleraTraffar();
 
 // Rörelse Loop för Zombies som spawnar och redan finns inladdade.
 for (var i = 0; i < zombies.length; i++) {
