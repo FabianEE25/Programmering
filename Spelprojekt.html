@@ -81,24 +81,61 @@ function skapaZombies(){
 
 //Skjuta och sikta med musen. 
 function skott() {
+
+    // Hastigheten på kullor
+    var skottHastighet = 10
+    
     if(keyboard.space && skjuttid == 0) {
+
+        // Räkna ut riktningen mot musen
+        var riktningX = mouse.x - player.x;
+        var riktningY = mouse.y - player.y;
+        // Räkna ut avståndet mellan spelaren och musen
+        var distance = Math.sqrt(riktningX * riktningX + riktningY * riktningY);
+
+        if (distance > 0) {
+            riktningX = (riktningX / distance) * skottHastighet;
+            riktningY = (riktningY / distance) * skottHastighet;
+        }
+
+        // Skapa en kula och spara riktningen
         kulor.push({
             x: player.x,
             y: player.y,
+            riktningX: riktningX,
+            riktningY: riktningY,
             s: 10,
-            c: "red"
+            c: "orange"
         });
         skjuttid = 25;
     }
+   
+        
+
 
     for(var i= 0; i < kulor.length; i++) {
         circle(kulor[i].x, kulor[i].y, kulor[i].s, kulor[i].c)
-        kulor[i].x++
       
+        // kulor[i].x++
+        // Flytta kulorna i riktningen mot musen.
+        kulor[i].x += kulor[i].riktningX;
+        kulor[i].y += kulor[i].riktningY;
+        // kulor[i].x += kulor[i].riktningX * 0.1;
+        // kulor[i].y += kulor[i].riktningY * 0.1;
+    }
+
+   for (var j = 0; j < zombies.length; j++) {
+
+         if (distance(kulor[i], zombies[j]) < 20) {
         //Om kullor lämmnar skärmen tas dem bort.   
-    if(kulor[i].x > totalWidth){
+        if(kulor[i].x > totalWidth){
         kulor.splice(i, 1);
         i--;
+        // Ta bort zombien
+            zombies.splice(j, 1);
+         // Ge spelaren poäng
+            poang = poang + 10;
+
     }
     }
     
@@ -107,6 +144,8 @@ function skott() {
     if(skjuttid > 0){
         skjuttid--;
     }
+
+
 
 }
  
