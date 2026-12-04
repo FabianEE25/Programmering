@@ -62,6 +62,16 @@ var vapen = {
 // Cooldownen på tiden mellan varje skott.
 var skjuttid = 0;
 
+// gameOver 
+var gameOver = false;
+
+
+var houses = [
+    {x: 147, y: 352, width: 204, height: 133, color: "#FF000055"},
+    //{x: 400, y: 100, width: 150, height: 100, color: "#FF000055"},
+]
+
+
 
 
 //Funktion för att skapa zombies efter varje wave i sin egen Loop. 
@@ -164,9 +174,15 @@ function update() {
 clearScreen(); 
 // Kontrollera om spelaren har förlorat
 if (player.lives <= 0) {
-    text(400, 450, 200, "WASTED", "RED");
+    // gameOver = true;
+}
+// Visa Game Over-skärmen
+if (gameOver == true) {
+    rectangle(0, 0, totalWidth, totalHeight, "black");
+    text(560, 540, 100, "WASTED", "red");
     return;
 }
+// Rita spelaren
 circle(player.x, player.y, 20, "blue");
 if (zombies.length == 0) {
     skapaZombies();   
@@ -184,13 +200,16 @@ for (var i = 0; i < zombies.length; i++) {
      // Kotrollerar om en zombie träffar spelaren
      if (distance(player, zombies[i]) < 30 && skyddstid == 0) {
             (player.lives = player.lives - 1);  
-                skyddstid = 60; }
+                skyddstid = 70; }
                    // Räkna ner skyddstiden
                     if (skyddstid > 0) {
                      skyddstid--;
 }
     
 }
+
+var prevPlayerX = player.x;
+var prevPlayerY = player.y;
 // Rörelse för spelaren (Tagentbord)
 if (keyboard.w) {player.y = player.y - player.speed;}
 if (keyboard.s) {player.y = player.y + player.speed;}
@@ -200,11 +219,32 @@ if (keyboard.d) {player.x = player.x + player.speed;}
 
 
 
+// Hus 
+for(i = 0; i < houses.length; i++) {
+    rectangle(houses[i].x, houses[i].y, houses[i].width, houses[i].height, houses[i].color)
+    
+    if (player.x + 20 > houses[i].x &&
+        player.x - 20 < houses[i].x + houses[i].width &&
+        player.y + 20 > houses[i].y &&
+        player.y - 20 < houses[i].y + houses[i].height) {
+        player.x = prevPlayerX;
+        player.y = prevPlayerY;
+    }
+}
+
+
+
+
 
 // Spel information
 text(20, 40, 40, "Lives " + player.lives, "Red")
-text(1400, 40, 40, "Poäng " + poang, "Red" )
+text(1350, 40, 40, "Poäng " + poang, "Red" )
 text(700, 40, 40, "Wave " + wave, "red")
+
+
+
+
+
 
 
 
