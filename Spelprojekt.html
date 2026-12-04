@@ -72,7 +72,7 @@ function skapaZombies(){
             x: random(0, totalWidth),
             y: random(0, totalHeight),
             hp: 2, 
-            speed: 1,
+            speed: 2,
             color: "green"
         };
         zombies.push(zombie);
@@ -108,7 +108,7 @@ function skott() {
             s: 10,
             c: "orange"
         });
-        skjuttid = 1;
+        skjuttid = 25;
     }
    
         
@@ -162,6 +162,11 @@ function kontrolleraTraffar() {
 // Funktion för att rita spelaren och röra sig. 
 function update() {
 clearScreen(); 
+// Kontrollera om spelaren har förlorat
+if (player.lives <= 0) {
+    text(400, 450, 200, "WASTED", "RED");
+    return;
+}
 circle(player.x, player.y, 20, "blue");
 if (zombies.length == 0) {
     skapaZombies();   
@@ -176,10 +181,14 @@ for (var i = 0; i < zombies.length; i++) {
      if (zombies[i].x > player.x) {zombies[i].x = zombies[i].x - zombies[i].speed}
      if (zombies[i].y < player.y) {zombies[i].y = zombies[i].y + zombies[i].speed}
      if (zombies[i].y > player.y) {zombies[i].y = zombies[i].y - zombies[i].speed}
-     // 
-     if (distance(player, zombies[i]) < 30) {
-     if(player.lives == 0)
-     text (280, 250, 50,  "WASTED", "RED") }
+     // Kotrollerar om en zombie träffar spelaren
+     if (distance(player, zombies[i]) < 30 && skyddstid == 0) {
+            (player.lives = player.lives - 1);  
+                skyddstid = 60; }
+                   // Räkna ner skyddstiden
+                    if (skyddstid > 0) {
+                     skyddstid--;
+}
     
 }
 // Rörelse för spelaren (Tagentbord)
