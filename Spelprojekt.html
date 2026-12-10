@@ -90,12 +90,33 @@ var houses = [
 function skapaZombies(){
     wave = wave + 1;
     for (var i = 0; i < antalZombies; i++) {
+        var spawnX;
+        var spawnY;
+        var inHouse;
+        do {
+            spawnX = random(0, totalWidth);
+            spawnY = random(0, totalHeight);
+            inHouse = false;
+
+            for (var j = 0; j < houses.length; j++) {
+                if (spawnX + 20 > houses[j].x &&
+                    spawnX - 20 < houses[j].x + houses[j].width &&
+                    spawnY + 20 > houses[j].y &&
+                    spawnY - 20 < houses[j].y + houses[j].height) {
+                    inHouse = true;
+                    break;
+                }
+            }
+        } while (inHouse);
+
         var zombie = {
-            x: random(0, totalWidth),
-            y: random(0, totalHeight),
+            x: spawnX,
+            y: spawnY,
             hp: 2, 
             speed: 2,
-            color: "green"
+            color: "green",
+            prevX: 0,
+            prevY: 0
         };
         zombies.push(zombie);
     }
@@ -202,6 +223,12 @@ if (zombies.length == 0) {
 skott();
 kontrolleraTraffar();
 
+for(var i = 0; i < zombies.length; i++) {
+    zombies[i].prevX = zombies[i].x;
+    zombies[i].prevY = zombies[i].y;
+}
+
+
 // Rörelse Loop för Zombies som spawnar och redan finns inladdade.
 for (var i = 0; i < zombies.length; i++) {
     circle(zombies[i].x, zombies[i].y, 20, zombies[i].color);
@@ -222,6 +249,9 @@ for (var i = 0; i < zombies.length; i++) {
 
 var prevPlayerX = player.x;
 var prevPlayerY = player.y;
+
+
+
 // Rörelse för spelaren (Tagentbord)
 if (keyboard.w) {player.y = player.y - player.speed;}
 if (keyboard.s) {player.y = player.y + player.speed;}
@@ -242,7 +272,25 @@ for(i = 0; i < houses.length; i++) {
         player.x = prevPlayerX;
         player.y = prevPlayerY;
     }
+
+    for(var j = 0; j < zombies.length; j++) {
+
+
+        if (zombies[j].x + 20 > houses[i].x &&
+            zombies[j].x - 20 < houses[i].x + houses[i].width &&
+            zombies[j].y + 20 > houses[i].y &&
+            zombies[j].y - 20 < houses[i].y + houses[i].height) {
+            zombies[j].x = zombies[j].prevX;
+            zombies[j].y = zombies[j].prevY;
+        }
+    }
 }
+
+
+
+
+
+
 
 
 
