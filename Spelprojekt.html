@@ -59,6 +59,12 @@ var vapen = {
     speed: 8,
     cooldown:3
 };
+var lootbox = {
+    x: 0,
+    y: 0,
+    aktiv: false
+};
+
 // Cooldownen på tiden mellan varje skott.
 var skjuttid = 0;
 
@@ -215,10 +221,12 @@ if (gameOver == true) {
     text(560, 540, 100, "WASTED", "red");
     return;
 }
+
+
 // Rita spelaren
 circle(player.x, player.y, 20, "blue");
 if (zombies.length == 0) {
-    skapaZombies();   
+    skapaZombies();
 }
 skott();
 kontrolleraTraffar();
@@ -314,26 +322,18 @@ for (i = 0; i < kulor.length; i++) {
 text(20, 40, 40, "Lives " + player.lives, "Red")
 text(1350, 40, 40, "Poäng " + poang, "Red" )
 text(700, 40, 40, "Wave " + wave, "red")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     
 }
+
+
+// UTVÄRDERING AV KODEN!!
+// Det jag är mest nöjd med är skjut funktionen och husen. Det var både roligast och svårast att göra.
+// Men dem kändes också bäst när man blev färdig med dem. Det svåraste var att få zombies att inte gå 
+// igenom husen och att få kulorna att inte röra sig igenom husen.
+// Jag kom en bra bit men det är fortafrannde mycket kvar att göra. Jag vill lägga till fler vapen, 
+// zombies och lootboxar. Men det är kod jag inte jobbar med och jag hinner inte sätta in mig i att lära mig den koden nu.
+// Jag klarade inte heller att lösa flera olika zombies med olika egenskaper. 
+// Hann inte heller bli färdig med min rekomendation och utmaning. Men jag har lärt mig mycket och är nöjd med min prestation.
 
 
 
