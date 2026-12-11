@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Intro</title>
+  <style>
+        body {
+            background-image: url("https://img.itch.zone/aW1hZ2UvMzkwOTY1My8yMzMyNTUzOC5wbmc=/original/r4hl8V.png");
+            background-size: cover;
+        }
+        
+    </style>
+</head>
+<body>
+  <script src="https://koda.nu/simple.js"></script>
+  <script>
+
+ // Pseudokod
+// Spelarens rörelse
+// OM spelaren trycker på W, A, S eller D:
+//Flytta spelaren åt rätt håll
+// Zombie och krock
+// OM en zombie rör vid spelaren:
+//Ta bort 1 liv
+
+ // Pseudokod 
+// Förlustvillkor
+// OM spelarens liv är 0:
+//Avsluta spelet och visa "GAME OVER"
+// Waves
+// OM alla zombies är besegrade:
+//Starta nästa wave med fler zombies
+
+// Variable för spelaren
+var player = {
+    x: 100,
+    y: 200,   
+    speed: 3,
+    lives: 3
+}
+// Array för zombies
+var zombies = [];
+// Variabel för antal zombies i början av spelet    
+var antalZombies = 3;
+// Variable för poäng, waves och zombies
+// Poäng
+var poang = 0;
+// Waves
+var wave = 0;
+//Skyddstid
+var skyddstid = 0
+
+//Vapen
+var kulor = []
+
+var vapen = {
+    namn: "Pistol",
+    damage: 1,
+    cooldown: 25,
+    antalKulor: 1
+}
+//Startat spelet
+var startat = false;
+// Väljer vapen
+var valtVapen = false;
+
+var lootbox = {
+    x: 0,
+    y: 0,
+    aktiv: false
+};
+
+// Cooldownen på tiden mellan varje skott.
+var skjuttid = 0;
+
+// gameOver 
+var gameOver = false;
+
+
+function segmentIntersectsRectangle(x1, y1, x2, y2, rect, radius) {
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var left = rect.x - radius;
+    var right = rect.x + rect.width + radius;
+    var top = rect.y - radius;
+    var bottom = rect.y + rect.height + radius;
+    var p = [-dx, dx, -dy, dy];
+    var q = [x1 - left, right - x1, y1 - top, bottom - y1];
+    var enter = 0;
+    var leave = 1;
+
+    for (var i = 0; i < 4; i++) {
+        if (p[i] == 0) {
+            if (q[i] < 0) {
+                return false;
+            }
+        } else {
+            var t = q[i] / p[i];
+            if (p[i] < 0) {
+                if (t > enter) enter = t;
+            } else if (t < leave) {
+                leave = t;
+            }
+            if (enter > leave) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+
+var houses = [
+    {x: 147, y: 352, width: 204, height: 133, color: "#FF000055"},
+    {x: 502, y: 352, width: 136, height: 100, color: "#FF000055"},
+    {x: 856, y: 67  , width: 103, height: 208, color: "#FF000055"},
+    {x: 1070, y: 352, width: 96, height: 135, color: "#FF000055"},
+    {x: 1064, y: 138, width: 89, height: 140, color: "#FF000055"},
+    {x: 854, y: 352, width: 100, height: 138, color: "#FF000055"},
+    {x: 1065, y: 560, width: 100, height: 140, color: "#FF000055"},
+    {x: 1419, y: 352, width: 100, height: 136, color: "#FF000055"},
+    {x: 1630, y: 560, width: 100, height: 102, color: "#FF000055"},
+    {x: 290, y: 562, width: 100, height: 136, color: "#FF000055"},
+    {x: 79, y: 562, width: 100, height: 136, color: "#FF000055"},
+    {x: 852, y: 810, width: 102, height: 136, color: "#FF000055"},
+    {x: 1064, y: 880, width: 90, height: 136, color: "#FF000055"},
+    
+]
+
+
+
+
+//Funktion för att skapa zombies efter varje wave i sin egen Loop. 
+function skapaZombies(){
+    wave = wave + 1;
+    for (var i = 0; i < antalZombies; i++) {
+        var spawnX;
+        var spawnY;
+        var inHouse;
+        do {
+            spawnX = random(0, totalWidth);
+            spawnY = random(0, totalHeight);
+            inHouse = false;
+
+            for (var j = 0; j < houses.length; j++) {
+                if (spawnX + 20 > houses[j].x &&
+                    spawnX - 20 < houses[j].x + houses[j].width &&
+                    spawnY + 20 > houses[j].y &&
+                    spawnY - 20 < houses[j].y + houses[j].height) {
+                    inHouse = true;
+                    break;
+                }
+            }
+        } while (inHouse);
+
+        var zombie = {
+            x: spawnX,
+            y: spawnY,
+            hp: 2, 
+            speed: 2,
+            color: "green",
+            prevX: 0,
+            prevY: 0
+        };
+        zombies.push(zombie);
+    }
+    antalZombies = antalZombies + 1;
+}
+
+//Skjuta och sikta med musen. 
+function skott() {
+
+    // Hastigheten på kullor
+    var skottHastighet = 10
+    
+    if(keyboard.space && skjuttid == 0) {
+
+        // Räkna ut riktningen mot musen
+        var riktningX = mouse.x - player.x;
+        var riktningY = mouse.y - player.y;
+        // Räkna ut avståndet mellan spelaren och musen
+        var distance = Math.sqrt(riktningX * riktningX + riktningY * riktningY);
+
+        if (distance > 0) {
+            riktningX = (riktningX / distance) * skottHastighet;
+            riktningY = (riktningY / distance) * skottHastighet;
+        }
+
+        // Skapa en kula och spara riktningen
+        for (var i = 0; i < vapen.antalKulor; i++) {
+
+    var spridning = (i - (vapen.antalKulor - 1) / 2) * 0.2;
+
+    kulor.push({
+        x: player.x,
+        y: player.y,
+        riktningX: riktningX - riktningY * spridning,
+        riktningY: riktningY + riktningX * spridning,
+        s: 10,
+        c: "orange",
+        damage: vapen.damage
+    });
+}
+
+
+        skjuttid = vapen.cooldown;
+    }
+   
+        
+
+
+    for(var i= 0; i < kulor.length; i++) {
+        circle(kulor[i].x, kulor[i].y, kulor[i].s, kulor[i].c)
+      
+        // kulor[i].x++
+        // Flytta kulorna i riktningen mot musen.
+        var foregaendeX = kulor[i].x;
+        var foregaendeY = kulor[i].y;
+        kulor[i].x += kulor[i].riktningX;
+        kulor[i].y += kulor[i].riktningY;
+        // kulor[i].x += kulor[i].riktningX * 0.1;
+        // kulor[i].y += kulor[i].riktningY * 0.1;
+        var traffadeHus = false;
+
+        for (var h = 0; h < houses.length; h++) {
+            if (segmentIntersectsRectangle(
+                foregaendeX,
+                foregaendeY,
+                kulor[i].x,
+                kulor[i].y,
+                houses[h],
+                kulor[i].s / 2
+            )) {
+                traffadeHus = true;
+                break;
+            }
+        }
+
+        if (traffadeHus ||
+            kulor[i].x > totalWidth || kulor[i].x < 0 ||
+            kulor[i].y > totalHeight || kulor[i].y < 0) {
+            kulor.splice(i, 1);
+            i--;
+        }
+    }
+
+    // Nedräckningen av skjuttiden.
+    if(skjuttid > 0){
+        skjuttid--;
+    }
+
+
+
+}
+
+function kontrolleraTraffar() {
+    for (var i = 0; i < kulor.length; i++) {
+        for (var j = 0; j < zombies.length; j++) {
+            if (distance(kulor[i], zombies[j]) < 30) {
+                zombies[j].hp = zombies[j].hp - kulor[i].damage;
+
+                kulor.splice(i, 1);
+                i--;
+
+                if (zombies[j].hp <= 0) {
+                    zombies.splice(j, 1);
+                    poang = poang + 10;
+                }
+
+                break;
+            }
+        }
+    }
+}
+
+function startMeny() {
+
+    clearScreen();
+
+    text(500, 150, 60, "VÄLJ VAPEN", "white");
+
+    text(300, 300, 35, "1. Pistol", "white");
+    text(300, 370, 35, "2. SMG", "white");
+    text(300, 440, 35, "3. Shotgun", "white");
+    text(300, 510, 35, "4. Sniper", "white");
+
+    if (keyboard.one) {
+        vapen.namn = "Pistol";
+        vapen.damage = 1;
+        vapen.cooldown = 25;
+        vapen.antalKulor = 1;
+        valtVapen = true;
+    }
+
+    if (keyboard.two) {
+        vapen.namn = "SMG";
+        vapen.damage = 1;
+        vapen.cooldown = 10;
+        vapen.antalKulor = 1;
+        valtVapen = true;
+    }
+
+    if (keyboard.three) {
+        vapen.namn = "Shotgun";
+        vapen.damage = 1;
+        vapen.cooldown = 35;
+        vapen.antalKulor = 5;
+        valtVapen = true;
+    }
+
+    if (keyboard.four) {
+        vapen.namn = "Sniper";
+        vapen.damage = 2;
+        vapen.cooldown = 45;
+        vapen.antalKulor = 1;
+        valtVapen = true;
+    }
+
+    if (valtVapen == true) {
+        startat = true;
+    }
+}
+
+        
+
+
+
+// Funktion för att rita spelaren och röra sig. 
+function update() {
+    if (startat == false) {
+        startMeny();
+        return;
+    }
+    clearScreen();
+// Kontrollera om spelaren har förlorat
+if (player.lives <= 0) {
+      gameOver = true;
+}
+// Visa Game Over-skärmen
+if (gameOver == true) {
+    rectangle(0, 0, totalWidth, totalHeight, "black");
+    text(560, 540, 100, "WASTED", "red");
+    return;
+}
+
+
+// Rita spelaren
+circle(player.x, player.y, 20, "blue");
+if (zombies.length == 0) {
+    skapaZombies();
+}
+skott();
+kontrolleraTraffar();
+
+for(var i = 0; i < zombies.length; i++) {
+    zombies[i].prevX = zombies[i].x;
+    zombies[i].prevY = zombies[i].y;
+}
+
+
+// Rörelse Loop för Zombies som spawnar och redan finns inladdade.
+for (var i = 0; i < zombies.length; i++) {
+    circle(zombies[i].x, zombies[i].y, 20, zombies[i].color);
+     if (zombies[i].x < player.x) {zombies[i].x = zombies[i].x + zombies[i].speed}
+     if (zombies[i].x > player.x) {zombies[i].x = zombies[i].x - zombies[i].speed}
+     if (zombies[i].y < player.y) {zombies[i].y = zombies[i].y + zombies[i].speed}
+     if (zombies[i].y > player.y) {zombies[i].y = zombies[i].y - zombies[i].speed}
+     // Kotrollerar om en zombie träffar spelaren
+     if (distance(player, zombies[i]) < 30 && skyddstid == 0) {
+            (player.lives = player.lives - 1);  
+                skyddstid = 70; }
+                   // Räkna ner skyddstiden
+                    if (skyddstid > 0) {
+                     skyddstid--;
+}
+    
+}
+
+var prevPlayerX = player.x;
+var prevPlayerY = player.y;
+
+
+
+// Rörelse för spelaren (Tagentbord)
+if (keyboard.w) {player.y = player.y - player.speed;}
+if (keyboard.s) {player.y = player.y + player.speed;}
+if (keyboard.a) {player.x = player.x - player.speed;} 
+if (keyboard.d) {player.x = player.x + player.speed;}
+
+
+
+
+// Hus 
+for(i = 0; i < houses.length; i++) {
+    rectangle(houses[i].x, houses[i].y, houses[i].width, houses[i].height, houses[i].color)
+    
+    if (player.x + 20 > houses[i].x &&
+        player.x - 20 < houses[i].x + houses[i].width &&
+        player.y + 20 > houses[i].y &&
+        player.y - 20 < houses[i].y + houses[i].height) {
+        player.x = prevPlayerX;
+        player.y = prevPlayerY;
+    }
+
+    for(var j = 0; j < zombies.length; j++) {
+
+
+        if (zombies[j].x + 20 > houses[i].x &&
+            zombies[j].x - 20 < houses[i].x + houses[i].width &&
+            zombies[j].y + 20 > houses[i].y &&
+            zombies[j].y - 20 < houses[i].y + houses[i].height) {
+            zombies[j].x = zombies[j].prevX;
+            zombies[j].y = zombies[j].prevY;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+// Spel information
+text(20, 40, 40, "Lives " + player.lives, "Red")
+text(1350, 40, 40, "Poäng " + poang, "Red" )
+text(700, 40, 40, "Wave " + wave, "red")
+    
+}
+
+
+// UTVÄRDERING AV KODEN!!
+// Det jag är mest nöjd med är skjut funktionen och husen. Det var både roligast och svårast att göra.
+// Men dem kändes också bäst när man blev färdig med dem. Det svåraste var att få zombies att inte gå 
+// igenom husen och att få kulorna att inte röra sig igenom husen.
+// Jag kom en bra bit men det är fortafrannde mycket kvar att göra. Jag vill lägga till fler vapen, 
+// zombies och lootboxar. Men det är kod jag inte jobbar med och jag hinner inte sätta in mig i att lära mig den koden nu.
+// Jag klarade inte heller att lösa flera olika zombies med olika egenskaper. 
+// Hann inte heller bli färdig med min rekomendation och utmaning. Men jag har lärt mig mycket och är nöjd med min prestation.
+
+
+
+
+
+
+
+  </script>
+</body>
+</html>
