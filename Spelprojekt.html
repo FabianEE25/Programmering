@@ -285,6 +285,20 @@ for(i = 0; i < houses.length; i++) {
         }
     }
 }
+for (i = 0; i < kulor.length; i++) {
+
+    for (j = 0; j < houses.length; j++) {
+
+        if (kulor[i].x > houses[j].x &&
+            kulor[i].x < houses[j].x + houses[j].width &&
+            kulor[i].y > houses[j].y &&
+            kulor[i].y < houses[j].y + houses[j].height) {
+
+            kulor.splice(i, 1);
+            break;
+        }
+    }
+}
 
 
 
